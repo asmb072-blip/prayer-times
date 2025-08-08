@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>مواقيت الصلاة - جامعة طهران</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      color: #00204f;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    .prayer-time {
+      font-size: 1.8em;
+      margin: 15px 0;
+      padding: 10px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>مواقيت الصلاة<br>جامعة طهران - معهد الجيوفيزياء</h1>
+  <div id="fajr" class="prayer-time">الفجر: ...</div>
+  <div id="dhuhr" class="prayer-time">الظهر: ...</div>
+  <div id="maghrib" class="prayer-time">المغرب: ...</div>
+
+<script>
+  // مكتبة حساب مواقيت الصلاة مبسطة لطهران
+  // الكود مقتبس ومبسط من مكتبة Adhan أو PrayTimes
+
+  // بيانات موقع طهران
+  const latitude = 35.6892;
+  const longitude = 51.3890;
+  const timezone = 3.5; // توقيت GMT+3:30 (إيران)
+
+  // تعديل الوقت بالدقائق لكل صلاة (يمكن تعديله هنا)
+  const adjustments = {
+    fajr: 0,    // تعديل دقائق للفجر
+    dhuhr: 0,   // تعديل دقائق للظهر
+    maghrib: 0  // تعديل دقائق للمغرب
+  };
+
+  // حساب وقت الشروق (غير مطلوب هنا لكنه ضروري للحساب)
+  function toDate(date) {
+    return new Date(date.getTime());
+  }
+
+  function formatTime(date) {
+    let h = date.getHours();
+    let m = date.getMinutes();
+    let ampm = '';
+    if (h < 10) h = '0' + h;
+    if (m < 10) m = '0' + m;
+    return h + ':' + m;
+  }
+
+  // حساب مواقيت الصلاة بطريقة جامعة طهران - معهد الجيوفيزياء  
+  // (هذه الطريقة تستخدم زاوية الفجر 17.7 والمغرب 4.5 درجات)
+  // مبسط جداً هنا
+
+  function solarDeclination(d) {
+    return 0.409 * Math.sin((2 * Math.PI / 365) * (d - 81));
+  }
+
+  function equationOfTime(d) {
+    return 0.1645 * Math.sin((2 * Math.PI / 365) * (d - 81)) - 0.1255 * Math.cos((2 * Math.PI / 365) * (d - 81)) - 0.025 * Math.sin((4 * Math.PI / 365) * (d - 81));
+  }
+
+  function computePrayerTimes(date) {
+    const day = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+
+    const decl = solarDeclination(day);
+    const eqTime = equationOfTime(day);
+
+    // حساب منتصف النهار (ظهر)
+    const noon = 12 + timezone - (longitude / 15) - eqTime;
+
+    // حساب زاوية الفجر (فجر) وزاوية المغرب (مغرب)
+    const fajrAngle = 17.7 * Math.PI / 180; 
+    const maghribAngle = 4.5 * Math.PI / 180;
+
+    // حساب الزمن من منتصف النهار إلى الفجر
+    const hourAngleFajr = Math.acos((Math.sin(-fajrAngle) - Math.sin(latitude * Math.PI / 180) * Math.sin(decl)) / (Math.cos(latitude * Math.PI / 180) * Math.cos(decl)));
+    const fajrTime = noon - (hourAngleFajr * 180 / Math.PI) / 15;
+
+    // حساب زمن المغرب
+    const hourAngleMaghrib = Math.acos((Math.sin(-maghribAngle) - Math.sin(latitude * Math.PI / 180) * Math.sin(decl)) / (Math.cos(latitude * Math.PI / 180) * Math.cos(decl)));
+    const maghribTime = noon + (hourAngleMaghrib * 180 / Math.PI) / 15;
+
+    // الظهر هو منتصف النهار
+    const dhuhrTime = noon;
+
+    return {
+      fajr: fajrTime,
+      dhuhr: dhuhrTime,
+      maghrib: maghribTime
+    };
+  }
+
+  function timeFloatToDate(timeFloat, date) {
+    const hours = Math.floor(timeFloat);
+    const minutes = Math.floor((timeFloat - hours) * 60);
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes);
+  }
+
+  // حساب وعرض الأوقات
+  const now = new Date();
+  const times = computePrayerTimes(now);
+
+  const fajrDate = timeFloatToDate(times.fajr + adjustments.fajr / 60, now);
+  const dhuhrDate = timeFloatToDate(times.dhuhr + adjustments.dhuhr / 60, now);
+  const maghribDate = timeFloatToDate(times.maghrib + adjustments.maghrib / 60, now);
+
+  document.getElementById('fajr').textContent = "الفجر: " + formatTime(fajrDate);
+  document.getElementById('dhuhr').textContent = "الظهر: " + formatTime(dhuhrDate);
+  document.getElementById('maghrib').textContent = "المغرب: " + formatTime(maghribDate);
+
+</script>
+
+</body>
+</html>
