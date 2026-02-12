@@ -2,129 +2,67 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <title>مواقيت الصلاة - جامعة طهران</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Al-Qur'an Premium Minimal Icon</title>
   <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #f0f4f8;
-      color: #00204f;
-      padding: 20px;
-      text-align: center;
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f1115;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     }
-    h1 {
-      margin-bottom: 20px;
+
+    .icon-wrap {
+      width: min(82vmin, 420px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      background: #141922;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+      padding: 13%;
     }
-    .prayer-time {
-      font-size: 1.8em;
-      margin: 15px 0;
-      padding: 10px;
-      background: white;
-      border-radius: 10px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      max-width: 300px;
-      margin-left: auto;
-      margin-right: auto;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
   </style>
 </head>
 <body>
-  <h1>مواقيت الصلاة<br>جامعة طهران - معهد الجيوفيزياء</h1>
-  <div id="fajr" class="prayer-time">الفجر: ...</div>
-  <div id="dhuhr" class="prayer-time">الظهر: ...</div>
-  <div id="maghrib" class="prayer-time">المغرب: ...</div>
+  <div class="icon-wrap" aria-label="Al-Qur'an monoline icon preview">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-label="Al-Qur'an line icon">
+      <g fill="none" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Outer open-book silhouette with subtle inward curves and gentle bottom arc -->
+        <path d="M5.2 6.8 Q7.85 5.9 11.6 7.5 L11.6 16.1 Q8.2 14.85 5.2 16.1 Z" />
+        <path d="M18.8 6.8 Q16.15 5.9 12.4 7.5 L12.4 16.1 Q15.8 14.85 18.8 16.1 Z" />
+        <path d="M5.2 16.1 Q12 19.05 18.8 16.1" />
 
-<script>
-  // مكتبة حساب مواقيت الصلاة مبسطة لطهران
-  // الكود مقتبس ومبسط من مكتبة Adhan أو PrayTimes
+        <!-- Thin central spine -->
+        <path d="M12 7.25 L12 16.45" stroke-width="1.05" />
 
-  // بيانات موقع طهران
-  const latitude = 35.6892;
-  const longitude = 51.3890;
-  const timezone = 3.5; // توقيت GMT+3:30 (إيران)
+        <!-- Subtle text lines -->
+        <path d="M6.9 10.2 L10.5 10.2" stroke-width="1.05" />
+        <path d="M6.7 12.1 L10.3 12.1" stroke-width="1.05" />
+        <path d="M13.5 10.2 L17.1 10.2" stroke-width="1.05" />
+        <path d="M13.7 12.1 L17.3 12.1" stroke-width="1.05" />
 
-  // تعديل الوقت بالدقائق لكل صلاة (يمكن تعديله هنا)
-  const adjustments = {
-    fajr: 0,    // تعديل دقائق للفجر
-    dhuhr: 0,   // تعديل دقائق للظهر
-    maghrib: 0  // تعديل دقائق للمغرب
-  };
-
-  // حساب وقت الشروق (غير مطلوب هنا لكنه ضروري للحساب)
-  function toDate(date) {
-    return new Date(date.getTime());
-  }
-
-  function formatTime(date) {
-    let h = date.getHours();
-    let m = date.getMinutes();
-    let ampm = '';
-    if (h < 10) h = '0' + h;
-    if (m < 10) m = '0' + m;
-    return h + ':' + m;
-  }
-
-  // حساب مواقيت الصلاة بطريقة جامعة طهران - معهد الجيوفيزياء  
-  // (هذه الطريقة تستخدم زاوية الفجر 17.7 والمغرب 4.5 درجات)
-  // مبسط جداً هنا
-
-  function solarDeclination(d) {
-    return 0.409 * Math.sin((2 * Math.PI / 365) * (d - 81));
-  }
-
-  function equationOfTime(d) {
-    return 0.1645 * Math.sin((2 * Math.PI / 365) * (d - 81)) - 0.1255 * Math.cos((2 * Math.PI / 365) * (d - 81)) - 0.025 * Math.sin((4 * Math.PI / 365) * (d - 81));
-  }
-
-  function computePrayerTimes(date) {
-    const day = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
-
-    const decl = solarDeclination(day);
-    const eqTime = equationOfTime(day);
-
-    // حساب منتصف النهار (ظهر)
-    const noon = 12 + timezone - (longitude / 15) - eqTime;
-
-    // حساب زاوية الفجر (فجر) وزاوية المغرب (مغرب)
-    const fajrAngle = 17.7 * Math.PI / 180; 
-    const maghribAngle = 4.5 * Math.PI / 180;
-
-    // حساب الزمن من منتصف النهار إلى الفجر
-    const hourAngleFajr = Math.acos((Math.sin(-fajrAngle) - Math.sin(latitude * Math.PI / 180) * Math.sin(decl)) / (Math.cos(latitude * Math.PI / 180) * Math.cos(decl)));
-    const fajrTime = noon - (hourAngleFajr * 180 / Math.PI) / 15;
-
-    // حساب زمن المغرب
-    const hourAngleMaghrib = Math.acos((Math.sin(-maghribAngle) - Math.sin(latitude * Math.PI / 180) * Math.sin(decl)) / (Math.cos(latitude * Math.PI / 180) * Math.cos(decl)));
-    const maghribTime = noon + (hourAngleMaghrib * 180 / Math.PI) / 15;
-
-    // الظهر هو منتصف النهار
-    const dhuhrTime = noon;
-
-    return {
-      fajr: fajrTime,
-      dhuhr: dhuhrTime,
-      maghrib: maghribTime
-    };
-  }
-
-  function timeFloatToDate(timeFloat, date) {
-    const hours = Math.floor(timeFloat);
-    const minutes = Math.floor((timeFloat - hours) * 60);
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes);
-  }
-
-  // حساب وعرض الأوقات
-  const now = new Date();
-  const times = computePrayerTimes(now);
-
-  const fajrDate = timeFloatToDate(times.fajr + adjustments.fajr / 60, now);
-  const dhuhrDate = timeFloatToDate(times.dhuhr + adjustments.dhuhr / 60, now);
-  const maghribDate = timeFloatToDate(times.maghrib + adjustments.maghrib / 60, now);
-
-  document.getElementById('fajr').textContent = "الفجر: " + formatTime(fajrDate);
-  document.getElementById('dhuhr').textContent = "الظهر: " + formatTime(dhuhrDate);
-  document.getElementById('maghrib').textContent = "المغرب: " + formatTime(maghribDate);
-
-</script>
-
+        <!-- Centered eight-point Islamic star (octagram) -->
+        <polygon points="12,8.75 13.02,9.75 12,10.75 10.98,9.75" stroke-width="1" />
+        <polygon points="12,8.3 13.45,9.75 12,11.2 10.55,9.75" stroke-width="1" />
+      </g>
+    </svg>
+  </div>
 </body>
 </html>
